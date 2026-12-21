@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mahsa Gazeran · Machine Learning for ECG &amp; Medical AI</title>
+<meta name="description" content="Mahsa Gazeran: M.Sc. in Artificial Intelligence &amp; Robotics. Self-supervised learning for ECG, trustworthy medical AI, and LLM engineering.">
+<meta name="theme-color" content="#070b12">
+<style>
+  :root {
+    --bg: #070b12;
+    --bg2: #0c121c;
+    --surface: rgba(255,255,255,.04);
+    --surface-strong: rgba(255,255,255,.07);
+    --ink: #eaf0f7;
+    --muted: #98a5b6;
+    --dim: #62708a;
+    --line: rgba(255,255,255,.09);
+    --accent: #3ee6c4;
+    --accent2: #7aa2ff;
+    --max: 1120px;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.65 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(62,230,196,.12), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(122,162,255,.09), transparent 60%);
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+
+  /* header */
+  header.top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: rgba(7,11,18,.62); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; text-decoration: none; letter-spacing: .01em; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #04110e; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: 26px; font-size: 14.5px; transition: color .2s; }
+  nav a:hover { color: var(--accent); }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; color: var(--ink); background: var(--surface); }
+  nav a.pill:hover { border-color: var(--accent); }
+
+  /* hero */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 110px 0 70px; overflow: hidden; }
+  #ecgCanvas { position: absolute; left: 0; right: 0; bottom: 8%; width: 100%; height: 220px; opacity: .55; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; align-items: center; }
+  .status { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgba(62,230,196,.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(62,230,196,0); } 100% { box-shadow: 0 0 0 0 rgba(62,230,196,0); } }
+  h1 { font-size: clamp(40px, 6.6vw, 82px); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 24px; font-weight: 700; }
+  h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 20px; color: var(--muted); max-width: 580px; margin: 0 0 34px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 12px; font-weight: 650; font-size: 15px; text-decoration: none; border: 1px solid var(--line); background: var(--surface); transition: transform .2s, border-color .2s; }
+  .btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #04110e; }
+  .whoami { margin-top: 38px; display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 15px; }
+  .whoami b { color: var(--ink); font-weight: 650; }
+  .whoami i { width: 1px; height: 16px; background: var(--line); }
+
+  .portrait { position: relative; justify-self: center; width: min(340px, 78vw); aspect-ratio: 4/5; }
+  .portrait::before { content: ""; position: absolute; inset: -14px; border-radius: 36px; border: 1px solid var(--line);
+    background: conic-gradient(from 200deg, rgba(62,230,196,.5), rgba(122,162,255,.0) 40%, rgba(122,162,255,.5) 70%, rgba(62,230,196,.0)); -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); filter: blur(.2px); opacity: .55; }
+  .portrait figure { position: absolute; inset: 0; margin: 0; border-radius: 26px; overflow: hidden; background: linear-gradient(160deg, #123a38, #0b1423 70%); border: 1px solid var(--line); box-shadow: 0 40px 80px -30px rgba(62,230,196,.35); }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait .initials { position: absolute; inset: 0; display: grid; place-items: center; font-size: 96px; font-weight: 800; letter-spacing: .04em; color: rgba(255,255,255,.88); }
+  .portrait.has-img .initials { display: none; }
+  .chip { position: absolute; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; background: rgba(7,11,18,.78); backdrop-filter: blur(10px); border: 1px solid var(--line); }
+  .chip.a { left: -26px; bottom: 44px; } .chip.b { right: -18px; top: -12px; }
+  .chip .dot { width: 6px; height: 6px; }
+
+  /* ticker */
+  .ticker { border-block: 1px solid var(--line); background: var(--bg2); overflow: hidden; padding: 18px 0; }
+  .ticker-track { display: flex; gap: 44px; width: max-content; animation: scroll 38s linear infinite; font-family: var(--mono); font-size: 13px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .ticker-track span:nth-child(even) { color: var(--accent); }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  section { padding: 110px 0 20px; }
+  .sec-head { margin-bottom: 44px; max-width: 720px; }
+  h2 { font-size: clamp(30px, 4.2vw, 50px); line-height: 1.1; letter-spacing: -.025em; margin: 12px 0 14px; font-weight: 700; }
+  .sec-head p { color: var(--muted); margin: 0; }
+
+  .about { display: grid; grid-template-columns: 1.2fr .8fr; gap: 56px; align-items: start; }
+  .about p { color: var(--muted); font-size: 18px; margin: 0 0 18px; }
+  .about p b { color: var(--ink); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .stat b { display: block; font-size: 30px; letter-spacing: -.02em; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat span { color: var(--muted); font-size: 14px; }
+
+  /* research */
+  .feature { display: grid; grid-template-columns: 1.05fr .95fr; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+  .feature .txt { padding: 40px; }
+  .feature h3 { font-size: 34px; letter-spacing: -.02em; margin: 10px 0 12px; }
+  .feature p { color: var(--muted); margin: 0 0 18px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.03); }
+  .diagram { background: linear-gradient(180deg, rgba(62,230,196,.06), rgba(122,162,255,.05)); border-left: 1px solid var(--line); padding: 34px 30px; display: flex; flex-direction: column; justify-content: center; gap: 0; }
+  .diagram .live { display: flex; justify-content: space-between; margin-bottom: 18px; }
+  .step { position: relative; display: flex; align-items: center; gap: 14px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(7,11,18,.55); font-size: 15px; }
+  .step small { font-family: var(--mono); font-size: 11.5px; color: var(--accent); letter-spacing: .1em; }
+  .link { position: relative; height: 26px; margin-left: 31px; width: 2px; background: var(--line); overflow: hidden; }
+  .link::after { content: ""; position: absolute; left: 0; top: -12px; width: 2px; height: 12px; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: flow 1.7s linear infinite; }
+  .link:nth-of-type(4)::after { animation-delay: .4s; } .link:nth-of-type(6)::after { animation-delay: .8s; }
+  @keyframes flow { to { top: 26px; } }
+  .mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 28px; transition: transform .25s, border-color .25s; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(62,230,196,.45); }
+  .card h3 { margin: 10px 0 8px; font-size: 21px; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: 16px; margin: 0; }
+
+  .pub { display: grid; grid-template-columns: 90px 1fr auto; gap: 24px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 30px; }
+  .pub .yr { font-family: var(--mono); font-size: 28px; color: var(--accent); }
+  .pub h3 { font-size: 20px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -.01em; }
+  .pub p { margin: 0; color: var(--muted); font-size: 15px; }
+  .pub .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pub .acts a { font-size: 14px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; }
+  .pub .acts a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* expertise */
+  .skills { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .skills li { display: flex; gap: 20px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+  .skills li span { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+  .skills li em { color: var(--dim); font-style: normal; font-size: 14.5px; margin-left: auto; text-align: right; }
+
+  /* journey */
+  .tl { display: grid; gap: 0; }
+  .row { display: grid; grid-template-columns: 170px 1fr; gap: 28px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .row .when { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--accent); padding-top: 6px; }
+  .row h3 { margin: 0 0 6px; font-size: 22px; letter-spacing: -.01em; }
+  .row .org { color: var(--ink); opacity: .75; font-size: 15.5px; margin-bottom: 6px; }
+  .row p { margin: 0; color: var(--muted); font-size: 16px; max-width: 680px; }
+  .subhead { margin: 54px 0 0; }
+
+  /* contact */
+  .contact { text-align: center; padding: 120px 0 90px; }
+  .contact h2 { font-size: clamp(38px, 6vw, 72px); }
+  .mail { display: inline-block; margin: 22px 0 28px; font-size: clamp(20px, 3.2vw, 34px); font-weight: 650; text-decoration: none; letter-spacing: -.01em; border-bottom: 2px solid var(--accent); padding-bottom: 4px; word-break: break-all; }
+  .mail:hover { color: var(--accent); }
+  .links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--dim); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  .js .rv { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+  .js .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .about, .feature { grid-template-columns: 1fr; }
+    .portrait { order: -1; width: min(240px, 60vw); }
+    .chip.a { left: -10px; } .chip.b { right: -10px; }
+    .diagram { border-left: 0; border-top: 1px solid var(--line); }
+    .skills { grid-template-columns: 1fr; }
+    .pub { grid-template-columns: 1fr; gap: 12px; }
+    .row { grid-template-columns: 1fr; gap: 2px; }
+    nav a:not(.pill) { display: none; }
+    .feature .txt { padding: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker-track, .dot, .link::after { animation: none; }
+    .js .rv { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="logo">MG</span> Mahsa Gazeran</a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#research">Research</a>
+      <a href="#journey">Journey</a>
+      <a class="pill" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" style="padding-top:110px">
+    <canvas id="ecgCanvas" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="status mono"><span class="dot"></span> Open to funded PhD positions · 2027</div>
+        <h1>Teaching models<br><span class="grad">to read the heartbeat.</span></h1>
+        <p class="lead">
+          Self-supervised, explainable deep learning for ECG and physiological signals.
+          M.Sc. in Artificial Intelligence &amp; Robotics, with hands-on LLM engineering on the side.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#research">Explore my research <span aria-hidden="true">→</span></a>
+          <a class="btn" href="https://arxiv.org/abs/2605.13194">ECG-NAT on arXiv <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="whoami"><b>Mahsa Gazeran</b><i></i><span>ML Researcher · AI Engineer</span></div>
+      </div>
+
+      <div class="portrait" id="portrait">
+        <figure>
+          <img src="assets/photo.jpg" alt="Portrait of Mahsa Gazeran"
+               onload="document.getElementById('portrait').classList.add('has-img')" onerror="this.remove()">
+          <span class="initials" aria-hidden="true">MG</span>
+        </figure>
+        <span class="chip a"><span class="dot"></span> ECG · 12-LEAD</span>
+        <span class="chip b">SSL · XAI · LLM</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Self-supervised learning</span><span>✳</span><span>ECG analysis</span><span>✳</span><span>Transformers</span><span>✳</span><span>Explainable AI</span><span>✳</span><span>Uncertainty</span><span>✳</span><span>Medical imaging</span><span>✳</span><span>RAG &amp; LLMs</span><span>✳</span>
+      <span>Self-supervised learning</span><span>✳</span><span>ECG analysis</span><span>✳</span><span>Transformers</span><span>✳</span><span>Explainable AI</span><span>✳</span><span>Uncertainty</span><span>✳</span><span>Medical imaging</span><span>✳</span><span>RAG &amp; LLMs</span><span>✳</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="about">
+      <div class="about">
+        <div class="rv">
+          <div class="mono">00 / About</div>
+          <h2>Research thinking, engineering discipline.</h2>
+          <p>I am a machine-learning researcher focused on <b>medical signal analysis</b>. My thesis built a self-supervised transformer for 12-lead ECG classification that is accurate and light enough to consider for clinical use.</p>
+          <p>Alongside research I work as an <b>AI engineer</b>: retrieval-augmented generation, agentic workflows, LoRA fine-tuning and vLLM serving for open-source language models. What drives me is <b>trustworthy AI</b>: models whose explanations are faithful and whose uncertainty is honest.</p>
+        </div>
+        <div class="stats rv">
+          <div class="stat"><b>18.96/20</b><span>M.Sc. GPA, about 1.39 on the German scale</span></div>
+          <div class="stat"><b>arXiv</b><span>ECG-NAT preprint, 2026</span></div>
+          <div class="stat"><b>4+ yrs</b><span>deep learning, from ECG to LLMs</span></div>
+          <div class="stat"><b>PhD '27</b><span>looking for a funded position</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="research">
+      <div class="sec-head rv">
+        <div class="mono">01 / Research</div>
+        <h2>Ideas, made trustworthy.</h2>
+        <p>The main line of my work, and the directions I want to take it next.</p>
+      </div>
+
+      <div class="feature rv">
+        <div class="txt">
+          <div class="mono">Featured · M.Sc. thesis</div>
+          <h3>ECG-NAT</h3>
+          <p>A self-supervised Neighborhood Attention Transformer for multi-lead electrocardiogram classification. Local attention keeps computational cost low while the self-supervised stage learns from unlabeled recordings, which makes it suitable for deployment-minded settings.</p>
+          <p>A public code release is in preparation.</p>
+          <div class="tags"><span class="tag">PyTorch</span><span class="tag">Self-supervised</span><span class="tag">Transformer</span><span class="tag">ECG</span></div>
+        </div>
+        <div class="diagram" aria-hidden="true">
+          <div class="live mono"><span>Pipeline</span><span style="color:var(--accent)">● Live</span></div>
+          <div class="step"><small>01</small> 12-lead ECG recording</div><div class="link"></div>
+          <div class="step"><small>02</small> Self-supervised pretraining</div><div class="link"></div>
+          <div class="step"><small>03</small> Neighborhood Attention encoder</div><div class="link"></div>
+          <div class="step"><small>04</small> Classification</div>
+        </div>
+      </div>
+
+      <div class="mini">
+        <div class="card rv"><div class="mono">Next</div><h3>Explainable &amp; uncertain</h3><p>Faithful explanations and calibrated uncertainty for ECG models, so clinicians can see when a prediction should not be trusted.</p></div>
+        <div class="card rv"><div class="mono">Foundations</div><h3>Representation learning</h3><p>How self-supervised pretraining scales across datasets, lead configurations and architectures, and where local attention helps.</p></div>
+        <div class="card rv"><div class="mono">Beyond ECG</div><h3>Medical imaging &amp; generative</h3><p>Segmentation with U-Net variants, and GAN and diffusion models for medical image synthesis and enhancement.</p></div>
+      </div>
+    </section>
+
+    <section id="publication">
+      <div class="sec-head rv"><div class="mono">02 / Publication</div><h2>Preprint.</h2></div>
+      <div class="pub rv">
+        <div class="yr">2026</div>
+        <div>
+          <h3>ECG-NAT: A Self-supervised Neighborhood Attention Transformer for Multi-lead Electrocardiogram Classification</h3>
+          <p>M. Gazeran, S. Soleymanbaigi, F. Daneshfar, A. Seyedi, F. Akhlaghian Tab · arXiv:2605.13194</p>
+        </div>
+        <div class="acts">
+          <a href="https://arxiv.org/abs/2605.13194">arXiv</a>
+          <a href="https://scholar.google.com/citations?user=E1u7F7YAAAAJ">Scholar</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="expertise">
+      <div class="sec-head rv"><div class="mono">03 / Expertise</div><h2>Built on curiosity.<br>Backed by depth.</h2></div>
+      <ul class="skills rv">
+        <li><span>01</span>ECG &amp; biosignal analysis <em>arrhythmia, multi-lead</em></li>
+        <li><span>02</span>Self-supervised learning <em>representation learning</em></li>
+        <li><span>03</span>Transformers <em>NAT, ViT</em></li>
+        <li><span>04</span>Explainable AI &amp; uncertainty <em>trustworthy ML</em></li>
+        <li><span>05</span>Generative models <em>GAN, diffusion</em></li>
+        <li><span>06</span>PyTorch &amp; TensorFlow <em>GPU clusters</em></li>
+        <li><span>07</span>LLMs &amp; RAG <em>LangChain, LangGraph</em></li>
+        <li><span>08</span>Fine-tuning &amp; serving <em>LoRA, QLoRA, vLLM</em></li>
+        <li><span>09</span>Python · C++ · SQL <em>FastAPI, Docker, MLflow</em></li>
+        <li><span>10</span>Medical image segmentation <em>U-Net</em></li>
+      </ul>
+    </section>
+
+    <section id="journey">
+      <div class="sec-head rv"><div class="mono">04 / Journey</div><h2>The path so far.</h2></div>
+      <div class="tl">
+        <div class="row rv"><div class="when">2025 — NOW</div><div><h3>AI Engineer</h3><div class="org">LLM · NLP · RAG · remote and on-site roles</div><p>RAG pipelines and agentic workflows with Qwen and Llama; LoRA/QLoRA fine-tuning, quantization and vLLM deployment, including a low-resource Kurdish-language model and a vision-language document pipeline.</p></div></div>
+        <div class="row rv"><div class="when">2022 — 2025</div><div><h3>Research Assistant, Medical AI</h3><div class="org">University of Kurdistan</div><p>ECG deep learning, arrhythmia detection, medical image segmentation and generative models, with reproducible training on GPU clusters.</p></div></div>
+        <div class="row rv"><div class="when">2022 — 2025</div><div><h3>M.Sc. Artificial Intelligence &amp; Robotics</h3><div class="org">University of Kurdistan, Iran</div><p>GPA 18.96/20. Thesis: self-supervised Neighborhood Attention Transformer for multi-lead ECG classification.</p></div></div>
+        <div class="row rv"><div class="when">2018 — 2022</div><div><h3>B.Sc. Computer Engineering</h3><div class="org">GPA 17.01/20</div><p>Final project on the analysis of scene graphs.</p></div></div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact">
+      <div class="mono rv">05 / Contact</div>
+      <h2 class="rv">Let's talk about<br><span style="background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent">ECG, AI and PhD plans.</span></h2>
+      <a class="mail rv" href="mailto:gazran.mahsa@gmail.com">gazran.mahsa@gmail.com</a>
+      <div class="links rv">
+        <a class="btn" href="https://github.com/Mahsagazeran">GitHub ↗</a>
+        <a class="btn" href="https://scholar.google.com/citations?user=E1u7F7YAAAAJ">Google Scholar ↗</a>
+        <a class="btn" href="https://www.linkedin.com/in/mahsa-gazeran-588b14351">LinkedIn ↗</a>
+      </div>
+      <p class="mono rv" style="margin-top:26px">CV, transcripts and references on request</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Mahsa Gazeran</span><span class="mono">Medical AI · ECG · Self-supervised learning</span></div>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+  // reveal on scroll
+  const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // animated ECG trace
+  (function () {
+    const c = document.getElementById('ecgCanvas'); if (!c) return;
+    const ctx = c.getContext('2d'); const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, t = 0, dpr = Math.min(devicePixelRatio || 1, 2);
+    function size() { w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener('resize', size);
+    // one beat, x in [0,1] -> amplitude
+    function beat(x) {
+      const g = (m, s, a) => a * Math.exp(-((x - m) ** 2) / (2 * s * s));
+      return g(.18, .035, .12) - g(.37, .010, .18) + g(.40, .008, 1) - g(.43, .010, .28) + g(.64, .055, .22);
+    }
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      const period = 340, mid = h * .55, amp = h * .42;
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      grad.addColorStop(0, '#7aa2ff'); grad.addColorStop(1, '#3ee6c4');
+      ctx.lineWidth = 2; ctx.strokeStyle = grad; ctx.shadowColor = 'rgba(62,230,196,.7)'; ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const phase = (((px + t) % period) + period) % period / period;
+        const y = mid - beat(phase) * amp;
+        px ? ctx.lineTo(px, y) : ctx.moveTo(px, y);
+      }
+      ctx.stroke();
+      if (!reduce) { t += 1.6; requestAnimationFrame(draw); }
+    }
+    draw();
+  })();
+</script>
+</body>
+</html>
