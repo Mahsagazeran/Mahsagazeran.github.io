@@ -49,8 +49,8 @@
   nav a.pill:hover { border-color: var(--accent); }
 
   /* hero */
-  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 110px 0 70px; overflow: hidden; }
-  #ecgCanvas { position: absolute; left: 0; right: 0; bottom: 8%; width: 100%; height: 220px; opacity: .55; pointer-events: none;
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 110px 0 140px; overflow: hidden; }
+  #ecgCanvas { position: absolute; left: 0; right: 0; bottom: 6px; width: 100%; height: 120px; opacity: .7; pointer-events: none;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
   .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.25fr .75fr; gap: 56px; align-items: center; }
   .status { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; }
@@ -255,7 +255,7 @@
           <div class="tags"><span class="tag">PyTorch</span><span class="tag">Self-supervised</span><span class="tag">Transformer</span><span class="tag">ECG</span></div>
         </div>
         <div class="diagram" aria-hidden="true">
-          <div class="live mono"><span>Pipeline</span><span style="color:var(--accent)">● Live</span></div>
+          <div class="live mono"><span>Pipeline</span><span style="color:var(--accent)">4 stages</span></div>
           <div class="step"><small>01</small> 12-lead ECG recording</div><div class="link"></div>
           <div class="step"><small>02</small> Self-supervised pretraining</div><div class="link"></div>
           <div class="step"><small>03</small> Neighborhood Attention encoder</div><div class="link"></div>
